@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Weather Cards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        h1 {
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1400px;
+            margin-bottom: 40px;
+        }
+
+        .weather-card {
+            width: 300px;
+            height: 400px;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .weather-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .weather-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px;
+            z-index: 10;
+        }
+
+        .weather-icon {
+            font-size: 80px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .weather-title {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .weather-description {
+            text-align: center;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .temperature {
+            font-size: 3rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Wind Card Styles */
+        .wind-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .wind-line {
+            position: absolute;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            animation: windMove 3s infinite linear;
+        }
+
+        @keyframes windMove {
+            0% {
+                left: -100%;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 100px;
+            animation: cloudMove 15s infinite linear;
+        }
+
+        @keyframes cloudMove {
+            0% {
+                transform: translateX(-100px);
+            }
+            100% {
+                transform: translateX(400px);
+            }
+        }
+
+        /* Rain Card Styles */
+        .rain-card {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, rgba(174, 194, 224, 0.7), rgba(174, 194, 224, 0.3));
+            animation: rainFall linear infinite;
+        }
+
+        @keyframes rainFall {
+            0% {
+                top: -20px;
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 0.3;
+            }
+        }
+
+        .puddle {
+            position: absolute;
+            bottom: 0;
+            width: 60px;
+            height: 8px;
+            background: rgba(174, 194, 224, 0.3);
+            border-radius: 50%;
+            animation: puddleGrow 3s ease-in-out infinite;
+        }
+
+        @keyframes puddleGrow {
+            0%, 100% {
+                transform: scale(0.8);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+
+        /* Sun Card Styles */
+        .sun-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .sun {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #fff 0%, #ffd700 100%);
+            border-radius: 50%;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
+            animation: sunPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes sunPulse {
+            0%, 100% {
+                transform: translateX(-50%) scale(1);
+                box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
+            }
+            50% {
+                transform: translateX(-50%) scale(1.1);
+                box-shadow: 0 0 80px rgba(255, 215, 0, 1);
+            }
+        }
+
+        .sun-ray {
+            position: absolute;
+            width: 4px;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(255, 215, 0, 0.8), transparent);
+            top: 50px;
+            left: 50%;
+            transform-origin: center 50px;
+            animation: sunRayRotate 8s linear infinite;
+        }
+
+        @keyframes sunRayRotate {
+            0% {
+                transform: translateX(-50%) rotate(0deg);
+            }
+            100% {
+                transform: translateX(-50%) rotate(360deg);
+            }
+        }
+
+        /* Snow Card Styles */
+        .snow-card {
+            background: linear-gradient(135deg, #a8edea 0%, #5e72e4 100%);
+        }
+
+        .snowflake {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 20px;
+            animation: snowFall linear infinite;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes snowFall {
+            0% {
+                top: -20px;
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 0.3;
+            }
+        }
+
+        .snow-pile {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50% 50% 0 0;
+            animation: snowPileGrow 5s ease-in-out infinite;
+        }
+
+        @keyframes snowPileGrow {
+            0% {
+                height: 20px;
+            }
+            50% {
+                height: 35px;
+            }
+            100% {
+                height: 20px;
+            }
+        }
+
+        /* Control Panel */
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 12px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .wind-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .rain-btn {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+        }
+
+        .sun-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .snow-btn {
+            background: linear-gradient(135deg, #a8edea 0%, #5e72e4 100%);
+            color: white;
+        }
+
+        .all-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+            color: #333;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                gap: 20px;
+            }
+
+            .weather-card {
+                width: 280px;
+                height: 380px;
+            }
+
+            .temperature {
+                font-size: 2.5rem;
+            }
+
+            .weather-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .weather-card {
+                width: 100%;
+                max-width: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Animated Weather Cards</h1>
+    
+    <div class="container" id="cardsContainer">
+        <!-- Wind Card -->
+        <div class="weather-card wind-card" data-weather="wind">
+            <div class="weather-content">
+                <div class="weather-title">Windy</div>
+                <div class="weather-icon">🌬️</div>
+                <div class="temperature">22°C</div>
+                <div class="weather-description">Moderate breeze</div>
+            </div>
+        </div>
+
+        <!-- Rain Card -->
+        <div class="weather-card rain-card" data-weather="rain">
+            <div class="weather-content">
+                <div class="weather-title">Rainy</div>
+                <div class="weather-icon">🌧️</div>
+                <div class="temperature">18°C</div>
+                <div class="weather-description">Heavy rain</div>
+            </div>
+        </div>
+
+        <!-- Sun Card -->
+        <div class="weather-card sun-card" data-weather="sun">
+            <div class="weather-content">
+                <div class="weather-title">Sunny</div>
+                <div class="weather-icon">☀️</div>
+                <div class="temperature">28°C</div>
+                <div class="weather-description">Clear skies</div>
+            </div>
+        </div>
+
+        <!-- Snow Card -->
+        <div class="weather-card snow-card" data-weather="snow">
+            <div class="weather-content">
+                <div class="weather-title">Snowy</div>
+                <div class="weather-icon">❄️</div>
+                <div class="temperature">-2°C</div>
+                <div class="weather-description">Light snow</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn all-btn" onclick="showAllWeather()">Show All</button>
+        <button class="control-btn wind-btn" onclick="showWeather('wind')">Wind Only</button>
+        <button class="control-btn rain-btn" onclick="showWeather('rain')">Rain Only</button>
+        <button class="control-btn sun-btn" onclick="showWeather('sun')">Sun Only</button>
+        <button class="control-btn snow-btn" onclick="showWeather('snow')">Snow Only</button>
+    </div>
+
+    <script>
+        // Create wind animation elements
+        function createWindEffects(card) {
+            // Create wind lines
+            for (let i = 0; i < 10; i++) {
+                const windLine = document.createElement('div');
+                windLine.className = 'wind-line';
+                windLine.style.top = Math.random() * 100 + '%';
+                windLine.style.width = Math.random() * 100 + 50 + 'px';
+                windLine.style.animationDelay = Math.random() * 3 + 's';
+                windLine.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                card.appendChild(windLine);
+            }
+
+            // Create clouds
+            for (let i = 0; i < 3; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.style.width = Math.random() * 60 + 40 + 'px';
+                cloud.style.height = Math.random() * 20 + 20 + 'px';
+                cloud.style.top = Math.random() * 60 + '%';
+                cloud.style.left = '-100px';
+                cloud.style.animationDelay = Math.random() * 5 + 's';
+                cloud.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                card.appendChild(cloud);
+            }
+        }
+
+        // Create rain animation elements
+        function createRainEffects(card) {
+            // Create raindrops
+            for (let i = 0; i < 50; i++) {
+                const raindrop = document.createElement('div');
+                raindrop.className = 'raindrop';
+                raindrop.style.left = Math.random() * 100 + '%';
+                raindrop.style.animationDelay = Math.random() * 2 + 's';
+                raindrop.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+                card.appendChild(raindrop);
+            }
+
+            // Create puddles
+            for (let i = 0; i < 4; i++) {
+                const puddle = document.createElement('div');
+                puddle.className = 'puddle';
+                puddle.style.left = Math.random() * 80 + '%';
+                puddle.style.animationDelay = Math.random() * 3 + 's';
+                card.appendChild(puddle);
+            }
+        }
+
+        // Create sun animation elements
+        function createSunEffects(card) {
+            // Create sun
+            const sun = document.createElement('div');
+            sun.className = 'sun';
+            card.appendChild(sun);
+
+            // Create sun rays
+            for (let i = 0; i < 12; i++) {
+                const ray = document.createElement('div');
+                ray.className = 'sun-ray';
+                ray.style.transform = `translateX(-50%) rotate(${i * 30}deg)`;
+                card.appendChild(ray);
+            }
+        }
+
+        // Create snow animation elements
+        function createSnowEffects(card) {
+            // Create snowflakes
+            const snowflakeSymbols = ['❄', '❅', '❆'];
+            for (let i = 0; i < 30; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakeSymbols[Math.floor(Math.random() * snowflakeSymbols.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.fontSize = Math.random() * 15 + 10 + 'px';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                card.appendChild(snowflake);
+            }
+
+            // Create snow pile
+            const snowPile = document.createElement('div');
+            snowPile.className = 'snow-pile';
+            card.appendChild(snowPile);
+        }
+
+        // Initialize all weather effects
+        function initializeWeatherEffects() {
+            const windCard = document.querySelector('.wind-card');
+            const rainCard = document.querySelector('.rain-card');
+            const sunCard = document.querySelector('.sun-card');
+            const snowCard = document.querySelector('.snow-card');
+
+            createWindEffects(windCard);
+            createRainEffects(rainCard);
+            createSunEffects(sunCard);
+            createSnowEffects(snowCard);
+        }
+
+        // Show all weather cards
+        function showAllWeather() {
+            const cards = document.querySelectorAll('.weather-card');
+            cards.forEach(card => {
+                card.classList.remove('hidden');
+            });
+        }
+
+        // Show specific weather card
+        function showWeather(weatherType) {
+            const cards = document.querySelectorAll('.weather-card');
+            cards.forEach(card => {
+                if (card.dataset.weather === weatherType) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeWeatherEffects();
+        });
+
+        // Add click interaction to cards
+        document.querySelectorAll('.weather-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const weatherType = this.dataset.weather;
+                console.log(`Clicked on ${weatherType} weather card`);
+            });
+        });
+    </script>
+</body>
+</html>
